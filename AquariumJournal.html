@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TYR Aqua Tools - Aquarium Journal</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:#0d1a1f;color:#d0e4e8;font-family:'DM Mono',monospace;min-height:100vh}
+body{display:flex;justify-content:center;align-items:flex-start;padding:40px 20px;position:relative;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(86,182,210,0.012) 2px,rgba(86,182,210,0.012) 4px);pointer-events:none;z-index:0}
+.app{width:100%;max-width:560px;position:relative;z-index:1;animation:fadeUp 0.6s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+/* Header */
+.header{text-align:center;margin-bottom:36px}
+.header-brand{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:12px;color:#56b6d2;font-size:11px;letter-spacing:3px;text-transform:uppercase}
+.header-brand img{width:50px;height:50px}
+h1{font-family:'Fraunces',serif;font-size:26px;font-weight:700;color:#d0e4e8;letter-spacing:-0.5px;line-height:1.2}
+.subtitle{color:#7a9aa3;font-size:12px;margin-top:8px;letter-spacing:0.5px}
+
+/* Tabs */
+.tabs{display:flex;gap:4px;margin-bottom:20px;background:#12232a;border:1px solid #1e3a44;border-radius:10px;padding:4px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tab{flex:1;padding:10px 8px;text-align:center;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#7a9aa3;cursor:pointer;border-radius:7px;transition:all 0.25s;border:1px solid transparent;white-space:nowrap;min-width:0}
+.tab:hover{color:#a0cdd6}
+.tab.active{background:#1a3040;border-color:#2a5a6a;color:#56b6d2}
+
+/* Cards */
+.card{background:#12232a;border:1px solid #1e3a44;border-radius:12px;padding:24px;margin-bottom:16px;transition:border-color 0.3s}
+.card:hover{border-color:#2a5a6a}
+.card-label{font-family:'Fraunces',serif;font-size:15px;font-weight:600;margin-bottom:18px;display:flex;align-items:center;gap:10px}
+.dot{width:8px;height:8px;border-radius:50%;background:#56b6d2;display:inline-block;flex-shrink:0}
+.dot.green{background:#4ecb8d}
+.dot.amber{background:#d4a843}
+.dot.coral{background:#e07b6a}
+
+/* Form elements */
+.field-group{display:flex;gap:12px;margin-bottom:14px}
+.field-group:last-child{margin-bottom:0}
+.field{flex:1;display:flex;flex-direction:column;gap:6px}
+label{font-size:11px;color:#7a9aa3;text-transform:uppercase;letter-spacing:1.5px}
+input,select,textarea{background:#0d1a1f;border:1px solid #1e3a44;border-radius:8px;padding:12px 14px;color:#d0e4e8;font-family:'DM Mono',monospace;font-size:14px;outline:none;transition:border-color 0.25s,box-shadow 0.25s;width:100%;-webkit-appearance:none}
+input:focus,select:focus,textarea:focus{border-color:#56b6d2;box-shadow:0 0 0 3px rgba(86,182,210,0.15)}
+input::placeholder,textarea::placeholder{color:#7a9aa3;opacity:0.5}
+select{cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%237a9aa3' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+select option{background:#12232a;color:#d0e4e8}
+textarea{resize:vertical;min-height:80px;line-height:1.5}
+
+/* Buttons */
+.btn{background:rgba(86,182,210,0.12);border:1px solid #2a5a6a;border-radius:8px;padding:12px 20px;color:#56b6d2;font-family:'DM Mono',monospace;font-size:12px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all 0.25s;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn:hover{background:rgba(86,182,210,0.2);border-color:#56b6d2}
+.btn:active{transform:scale(0.98)}
+.btn.primary{background:#1a5a6a;border-color:#56b6d2;color:#d0e4e8}
+.btn.primary:hover{background:#1e6a7a}
+.btn.danger{background:rgba(224,123,106,0.1);border-color:#5a3030;color:#e07b6a}
+.btn.danger:hover{background:rgba(224,123,106,0.2);border-color:#e07b6a}
+.btn-row{display:flex;gap:10px;margin-top:18px}
+.btn-row .btn{flex:1}
+
+/* Tab content */
+.tab-content{display:none}
+.tab-content.active{display:block;animation:fadeUp 0.3s ease both}
+
+/* Parameter grid */
+.param-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.param-grid .field{gap:6px}
+.param-grid .field.full{grid-column:1/-1}
+
+/* History list */
+.history-list{display:flex;flex-direction:column;gap:10px}
+.history-entry{background:#0d1a1f;border:1px solid #1e3a44;border-radius:10px;padding:16px;cursor:pointer;transition:all 0.25s}
+.history-entry:hover{border-color:#2a5a6a;background:#101e25}
+.history-date{font-family:'Fraunces',serif;font-size:14px;font-weight:600;color:#56b6d2;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+.history-params{display:flex;flex-wrap:wrap;gap:8px}
+.history-tag{background:rgba(86,182,210,0.08);border:1px solid #1e3a44;border-radius:6px;padding:4px 10px;font-size:11px;color:#7a9aa3}
+.history-tag strong{color:#a0cdd6;font-weight:500}
+.history-note{margin-top:10px;font-size:12px;color:#7a9aa3;line-height:1.6;border-top:1px solid #1e3a44;padding-top:10px}
+.delete-btn{background:none;border:none;color:#5a3a3a;cursor:pointer;font-size:16px;padding:2px 6px;border-radius:4px;transition:all 0.2s}
+.delete-btn:hover{color:#e07b6a;background:rgba(224,123,106,0.1)}
+
+/* Livestock */
+.livestock-item{background:#0d1a1f;border:1px solid #1e3a44;border-radius:10px;padding:16px;margin-bottom:10px;transition:border-color 0.25s}
+.livestock-item:hover{border-color:#2a5a6a}
+.livestock-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px}
+.livestock-name{font-family:'Fraunces',serif;font-size:15px;font-weight:600;color:#d0e4e8}
+.livestock-type{font-size:11px;text-transform:uppercase;letter-spacing:1px;padding:3px 10px;border-radius:5px;display:inline-block;margin-bottom:6px}
+.livestock-type.fish{background:rgba(86,182,210,0.12);color:#56b6d2}
+.livestock-type.coral{background:rgba(224,123,106,0.12);color:#e07b6a}
+.livestock-type.invert{background:rgba(78,203,141,0.12);color:#4ecb8d}
+.livestock-type.plant{background:rgba(212,168,67,0.12);color:#d4a843}
+.livestock-meta{font-size:11px;color:#7a9aa3;line-height:1.6}
+.livestock-notes{margin-top:8px;font-size:12px;color:#7a9aa3;border-top:1px solid #1e3a44;padding-top:8px;line-height:1.5}
+
+/* Stats */
+.stat-card{background:linear-gradient(135deg,#12232a 0%,#1a3040 100%);border:1px solid #2a5a6a;border-radius:12px;padding:20px;margin-bottom:12px;text-align:center}
+.stat-value{font-family:'Fraunces',serif;font-size:32px;font-weight:700;color:#56b6d2;margin-bottom:2px}
+.stat-label{font-size:11px;color:#7a9aa3;text-transform:uppercase;letter-spacing:1.5px}
+.stats-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:16px}
+.stats-row .stat-card{margin-bottom:0}
+.stats-row .stat-value{font-size:24px}
+
+/* Mini chart (sparkline) */
+.sparkline-container{margin-top:16px}
+.sparkline-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sparkline-title{font-size:12px;color:#7a9aa3;text-transform:uppercase;letter-spacing:1px}
+.sparkline-select{background:#0d1a1f;border:1px solid #1e3a44;border-radius:6px;padding:6px 30px 6px 10px;color:#d0e4e8;font-family:'DM Mono',monospace;font-size:11px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%237a9aa3' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+.chart-area{background:#0d1a1f;border:1px solid #1e3a44;border-radius:10px;padding:16px;height:160px;position:relative;overflow:hidden}
+.chart-area svg{width:100%;height:100%}
+.chart-empty{display:flex;align-items:center;justify-content:center;height:100%;color:#7a9aa3;font-size:12px}
+
+/* Empty states */
+.empty-state{text-align:center;padding:40px 20px;color:#7a9aa3}
+.empty-icon{font-size:36px;margin-bottom:12px;opacity:0.4}
+.empty-text{font-size:13px;line-height:1.6}
+
+/* Journal entry */
+.journal-entry{background:#0d1a1f;border:1px solid #1e3a44;border-radius:10px;padding:16px;margin-bottom:10px;transition:border-color 0.25s}
+.journal-entry:hover{border-color:#2a5a6a}
+.journal-date{font-family:'Fraunces',serif;font-size:14px;font-weight:600;color:#56b6d2;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between}
+.journal-text{font-size:13px;color:#a0bcc3;line-height:1.7}
+.journal-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.journal-tag{font-size:10px;padding:3px 8px;border-radius:4px;text-transform:uppercase;letter-spacing:0.8px}
+.journal-tag.maintenance{background:rgba(212,168,67,0.12);color:#d4a843}
+.journal-tag.observation{background:rgba(86,182,210,0.12);color:#56b6d2}
+.journal-tag.issue{background:rgba(224,123,106,0.12);color:#e07b6a}
+.journal-tag.addition{background:rgba(78,203,141,0.12);color:#4ecb8d}
+
+/* Info bar */
+.info-bar{margin-top:20px;padding:14px 18px;background:#12232a;border:1px solid #1e3a44;border-radius:10px;font-size:11px;color:#7a9aa3;line-height:1.7;letter-spacing:0.3px}
+.info-bar strong{color:#56b6d2;font-weight:500}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:#0d1a1f}
+::-webkit-scrollbar-thumb{background:#1e3a44;border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:#2a5a6a}
+
+/* Responsive */
+@media(max-width:480px){
+  .param-grid{grid-template-columns:1fr}
+  .stats-row{grid-template-columns:1fr}
+  .tabs{gap:2px}
+  .tab{font-size:10px;padding:8px 6px;letter-spacing:0.5px}
+  .field-group{flex-direction:column}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Header -->
+  <div class="header">
+    <div class="header-brand">
+      <img src="assets/TYR300-white-transparent.png" alt="TYR">
+      TYR Aqua Tools
+    </div>
+    <h1>Aquarium Journal</h1>
+    <div class="subtitle">Track parameters, livestock &amp; observations</div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <div class="tab active" data-tab="log">Log</div>
+    <div class="tab" data-tab="history">History</div>
+    <div class="tab" data-tab="livestock">Livestock</div>
+    <div class="tab" data-tab="journal">Journal</div>
+  </div>
+
+  <!-- TAB: Log Water Parameters -->
+  <div class="tab-content active" id="tab-log">
+    <div class="card">
+      <div class="card-label"><span class="dot"></span> Water Parameters</div>
+      <div class="field" style="margin-bottom:14px">
+        <label>Date</label>
+        <input type="date" id="log-date">
+      </div>
+      <div class="param-grid">
+        <div class="field">
+          <label>Temp (&deg;F)</label>
+          <input type="number" id="log-temp" placeholder="78.0" step="0.1">
+        </div>
+        <div class="field">
+          <label>pH</label>
+          <input type="number" id="log-ph" placeholder="8.2" step="0.01">
+        </div>
+        <div class="field">
+          <label>Salinity (ppt)</label>
+          <input type="number" id="log-salinity" placeholder="35" step="0.1">
+        </div>
+        <div class="field">
+          <label>Ammonia (ppm)</label>
+          <input type="number" id="log-ammonia" placeholder="0.00" step="0.01">
+        </div>
+        <div class="field">
+          <label>Nitrite (ppm)</label>
+          <input type="number" id="log-nitrite" placeholder="0.00" step="0.01">
+        </div>
+        <div class="field">
+          <label>Nitrate (ppm)</label>
+          <input type="number" id="log-nitrate" placeholder="5.0" step="0.1">
+        </div>
+        <div class="field">
+          <label>Alkalinity (dKH)</label>
+          <input type="number" id="log-alk" placeholder="8.0" step="0.1">
+        </div>
+        <div class="field">
+          <label>Calcium (ppm)</label>
+          <input type="number" id="log-calcium" placeholder="420" step="1">
+        </div>
+        <div class="field">
+          <label>Magnesium (ppm)</label>
+          <input type="number" id="log-mag" placeholder="1350" step="1">
+        </div>
+        <div class="field">
+          <label>Phosphate (ppm)</label>
+          <input type="number" id="log-phos" placeholder="0.03" step="0.01">
+        </div>
+        <div class="field full">
+          <label>Notes</label>
+          <textarea id="log-notes" placeholder="Water change, dosing, observations..." rows="2"></textarea>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn primary" onclick="saveParameterLog()">Save Log</button>
+        <button class="btn" onclick="clearLogForm()">Clear</button>
+      </div>
+    </div>
+    <div class="info-bar">
+      <strong>Tip:</strong> Log your water parameters regularly for best results. You only need to fill in the values you tested — leave the rest blank.
+    </div>
+  </div>
+
+  <!-- TAB: History -->
+  <div class="tab-content" id="tab-history">
+    <!-- Stats summary -->
+    <div id="history-stats"></div>
+
+    <!-- Sparkline chart -->
+    <div class="card" id="chart-card" style="display:none">
+      <div class="sparkline-container">
+        <div class="sparkline-header">
+          <span class="sparkline-title">Trend</span>
+          <select class="sparkline-select" id="chart-param" onchange="renderChart()">
+            <option value="temp">Temp</option>
+            <option value="ph">pH</option>
+            <option value="salinity">Salinity</option>
+            <option value="ammonia">Ammonia</option>
+            <option value="nitrite">Nitrite</option>
+            <option value="nitrate">Nitrate</option>
+            <option value="alk">Alkalinity</option>
+            <option value="calcium">Calcium</option>
+            <option value="mag">Magnesium</option>
+            <option value="phos">Phosphate</option>
+          </select>
+        </div>
+        <div class="chart-area" id="chart-area"></div>
+      </div>
+    </div>
+
+    <!-- History entries -->
+    <div id="history-list"></div>
+  </div>
+
+  <!-- TAB: Livestock -->
+  <div class="tab-content" id="tab-livestock">
+    <div class="card">
+      <div class="card-label"><span class="dot green"></span> Add Livestock</div>
+      <div class="field-group">
+        <div class="field">
+          <label>Name</label>
+          <input type="text" id="ls-name" placeholder="Ocellaris Clownfish">
+        </div>
+      </div>
+      <div class="field-group">
+        <div class="field">
+          <label>Type</label>
+          <select id="ls-type">
+            <option value="fish">Fish</option>
+            <option value="coral">Coral</option>
+            <option value="invert">Invertebrate</option>
+            <option value="plant">Plant / Algae</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Quantity</label>
+          <input type="number" id="ls-qty" placeholder="1" min="1" value="1">
+        </div>
+      </div>
+      <div class="field-group">
+        <div class="field">
+          <label>Date Added</label>
+          <input type="date" id="ls-date">
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label>Notes</label>
+        <textarea id="ls-notes" placeholder="Source, acclimation, behavior..." rows="2"></textarea>
+      </div>
+      <div class="btn-row">
+        <button class="btn primary" onclick="saveLivestock()">Add</button>
+        <button class="btn" onclick="clearLivestockForm()">Clear</button>
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <div id="livestock-summary"></div>
+
+    <!-- Livestock list -->
+    <div id="livestock-list"></div>
+  </div>
+
+  <!-- TAB: Journal -->
+  <div class="tab-content" id="tab-journal">
+    <div class="card">
+      <div class="card-label"><span class="dot amber"></span> New Entry</div>
+      <div class="field-group">
+        <div class="field">
+          <label>Date</label>
+          <input type="date" id="j-date">
+        </div>
+        <div class="field">
+          <label>Category</label>
+          <select id="j-cat">
+            <option value="observation">Observation</option>
+            <option value="maintenance">Maintenance</option>
+            <option value="issue">Issue</option>
+            <option value="addition">Addition</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Entry</label>
+        <textarea id="j-text" placeholder="What happened today in your tank..." rows="4"></textarea>
+      </div>
+      <div class="btn-row">
+        <button class="btn primary" onclick="saveJournalEntry()">Save Entry</button>
+        <button class="btn" onclick="clearJournalForm()">Clear</button>
+      </div>
+    </div>
+
+    <div id="journal-list"></div>
+  </div>
+</div>
+
+<script>
+// ── Data Store ──
+function getData(key) {
+  try { return JSON.parse(localStorage.getItem('aqua_' + key)) || []; }
+  catch { return []; }
+}
+function setData(key, val) {
+  localStorage.setItem('aqua_' + key, JSON.stringify(val));
+}
+
+// ── Tabs ──
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+    if (tab.dataset.tab === 'history') renderHistory();
+    if (tab.dataset.tab === 'livestock') renderLivestock();
+    if (tab.dataset.tab === 'journal') renderJournal();
+  });
+});
+
+// ── Init Dates ──
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+document.getElementById('log-date').value = todayStr();
+document.getElementById('ls-date').value = todayStr();
+document.getElementById('j-date').value = todayStr();
+
+// ── Parameter Log ──
+const PARAMS = ['temp','ph','salinity','ammonia','nitrite','nitrate','alk','calcium','mag','phos'];
+const PARAM_LABELS = {temp:'Temp',ph:'pH',salinity:'Sal',ammonia:'NH₃',nitrite:'NO₂',nitrate:'NO₃',alk:'dKH',calcium:'Ca',mag:'Mg',phos:'PO₄'};
+const PARAM_UNITS = {temp:'°F',ph:'',salinity:'ppt',ammonia:'ppm',nitrite:'ppm',nitrate:'ppm',alk:'dKH',calcium:'ppm',mag:'ppm',phos:'ppm'};
+
+function saveParameterLog() {
+  const date = document.getElementById('log-date').value;
+  if (!date) { alert('Please select a date.'); return; }
+
+  const entry = { id: Date.now(), date };
+  let hasValue = false;
+  PARAMS.forEach(p => {
+    const v = document.getElementById('log-' + p).value;
+    if (v !== '') { entry[p] = parseFloat(v); hasValue = true; }
+  });
+  if (!hasValue) { alert('Please enter at least one parameter.'); return; }
+
+  const notes = document.getElementById('log-notes').value.trim();
+  if (notes) entry.notes = notes;
+
+  const logs = getData('params');
+  logs.unshift(entry);
+  logs.sort((a, b) => b.date.localeCompare(a.date));
+  setData('params', logs);
+  clearLogForm();
+  document.getElementById('log-date').value = todayStr();
+
+  // Flash confirmation
+  showToast('Parameters saved');
+}
+
+function clearLogForm() {
+  PARAMS.forEach(p => document.getElementById('log-' + p).value = '');
+  document.getElementById('log-notes').value = '';
+  document.getElementById('log-date').value = todayStr();
+}
+
+// ── Toast ──
+function showToast(msg) {
+  const el = document.createElement('div');
+  el.textContent = msg;
+  Object.assign(el.style, {
+    position:'fixed',bottom:'30px',left:'50%',transform:'translateX(-50%)',
+    background:'#1a5a6a',color:'#d0e4e8',padding:'10px 24px',borderRadius:'8px',
+    fontFamily:"'DM Mono',monospace",fontSize:'13px',zIndex:'999',
+    border:'1px solid #56b6d2',opacity:'0',transition:'opacity 0.3s'
+  });
+  document.body.appendChild(el);
+  requestAnimationFrame(() => el.style.opacity = '1');
+  setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 2000);
+}
+
+// ── History ──
+function renderHistory() {
+  const logs = getData('params');
+  const statsEl = document.getElementById('history-stats');
+  const listEl = document.getElementById('history-list');
+  const chartCard = document.getElementById('chart-card');
+
+  if (logs.length === 0) {
+    statsEl.innerHTML = '';
+    chartCard.style.display = 'none';
+    listEl.innerHTML = '<div class="empty-state"><div class="empty-icon">~</div><div class="empty-text">No parameter logs yet.<br>Start by logging your water parameters.</div></div>';
+    return;
+  }
+
+  // Stats from most recent entry
+  const latest = logs[0];
+  let statsHtml = '<div class="stats-row">';
+  let count = 0;
+  PARAMS.forEach(p => {
+    if (latest[p] !== undefined && count < 3) {
+      statsHtml += `<div class="stat-card"><div class="stat-value">${latest[p]}</div><div class="stat-label">${PARAM_LABELS[p]}${PARAM_UNITS[p] ? ' ' + PARAM_UNITS[p] : ''}</div></div>`;
+      count++;
+    }
+  });
+  statsHtml += '</div>';
+  if (count > 0) {
+    statsEl.innerHTML = statsHtml;
+  } else {
+    statsEl.innerHTML = '';
+  }
+
+  // Chart
+  chartCard.style.display = 'block';
+  renderChart();
+
+  // List
+  let html = '<div class="history-list">';
+  logs.forEach(entry => {
+    html += `<div class="history-entry">`;
+    html += `<div class="history-date"><span>${formatDate(entry.date)}</span><button class="delete-btn" onclick="deleteParamLog(${entry.id})" title="Delete">&times;</button></div>`;
+    html += `<div class="history-params">`;
+    PARAMS.forEach(p => {
+      if (entry[p] !== undefined) {
+        html += `<span class="history-tag"><strong>${PARAM_LABELS[p]}</strong> ${entry[p]}${PARAM_UNITS[p] ? ' ' + PARAM_UNITS[p] : ''}</span>`;
+      }
+    });
+    html += '</div>';
+    if (entry.notes) html += `<div class="history-note">${escapeHtml(entry.notes)}</div>`;
+    html += '</div>';
+  });
+  html += '</div>';
+  listEl.innerHTML = html;
+}
+
+function deleteParamLog(id) {
+  if (!confirm('Delete this parameter log?')) return;
+  const logs = getData('params').filter(e => e.id !== id);
+  setData('params', logs);
+  renderHistory();
+  showToast('Log deleted');
+}
+
+// ── Chart ──
+function renderChart() {
+  const logs = getData('params');
+  const param = document.getElementById('chart-param').value;
+  const area = document.getElementById('chart-area');
+
+  // Filter entries with this param, sorted chronologically
+  const data = logs.filter(e => e[param] !== undefined).reverse();
+
+  if (data.length < 2) {
+    area.innerHTML = '<div class="chart-empty">Need 2+ readings to show trend</div>';
+    return;
+  }
+
+  const values = data.map(d => d[param]);
+  const dates = data.map(d => d.date);
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const range = max - min || 1;
+  const w = 100;
+  const h = 100;
+  const padding = 8;
+  const pw = w - padding * 2;
+  const ph = h - padding * 2;
+
+  let points = values.map((v, i) => {
+    const x = padding + (i / (values.length - 1)) * pw;
+    const y = padding + ph - ((v - min) / range) * ph;
+    return `${x},${y}`;
+  });
+
+  // Area fill
+  const firstX = padding;
+  const lastX = padding + pw;
+  const areaPoints = `${firstX},${padding + ph} ${points.join(' ')} ${lastX},${padding + ph}`;
+
+  let svg = `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">`;
+  // Grid lines
+  for (let i = 0; i <= 4; i++) {
+    const y = padding + (i / 4) * ph;
+    svg += `<line x1="${padding}" y1="${y}" x2="${padding + pw}" y2="${y}" stroke="#1e3a44" stroke-width="0.3"/>`;
+  }
+  // Area
+  svg += `<polygon points="${areaPoints}" fill="rgba(86,182,210,0.08)"/>`;
+  // Line
+  svg += `<polyline points="${points.join(' ')}" fill="none" stroke="#56b6d2" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+  // Points
+  values.forEach((v, i) => {
+    const x = padding + (i / (values.length - 1)) * pw;
+    const y = padding + ph - ((v - min) / range) * ph;
+    svg += `<circle cx="${x}" cy="${y}" r="1.5" fill="#56b6d2"/>`;
+  });
+  svg += '</svg>';
+
+  // Min/max labels
+  svg += `<div style="position:absolute;top:4px;right:8px;font-size:10px;color:#7a9aa3">${max}${PARAM_UNITS[param] ? ' ' + PARAM_UNITS[param] : ''}</div>`;
+  svg += `<div style="position:absolute;bottom:4px;right:8px;font-size:10px;color:#7a9aa3">${min}${PARAM_UNITS[param] ? ' ' + PARAM_UNITS[param] : ''}</div>`;
+  svg += `<div style="position:absolute;bottom:4px;left:8px;font-size:10px;color:#7a9aa3">${dates.length} readings</div>`;
+
+  area.innerHTML = svg;
+}
+
+// ── Livestock ──
+function saveLivestock() {
+  const name = document.getElementById('ls-name').value.trim();
+  if (!name) { alert('Please enter a name.'); return; }
+
+  const entry = {
+    id: Date.now(),
+    name,
+    type: document.getElementById('ls-type').value,
+    qty: parseInt(document.getElementById('ls-qty').value) || 1,
+    date: document.getElementById('ls-date').value,
+    notes: document.getElementById('ls-notes').value.trim()
+  };
+
+  const list = getData('livestock');
+  list.unshift(entry);
+  setData('livestock', list);
+  clearLivestockForm();
+  renderLivestock();
+  showToast('Livestock added');
+}
+
+function clearLivestockForm() {
+  document.getElementById('ls-name').value = '';
+  document.getElementById('ls-type').value = 'fish';
+  document.getElementById('ls-qty').value = '1';
+  document.getElementById('ls-notes').value = '';
+  document.getElementById('ls-date').value = todayStr();
+}
+
+function renderLivestock() {
+  const list = getData('livestock');
+  const summaryEl = document.getElementById('livestock-summary');
+  const listEl = document.getElementById('livestock-list');
+
+  if (list.length === 0) {
+    summaryEl.innerHTML = '';
+    listEl.innerHTML = '<div class="empty-state"><div class="empty-icon">~</div><div class="empty-text">No livestock tracked yet.<br>Add your fish, corals, and invertebrates.</div></div>';
+    return;
+  }
+
+  // Summary counts
+  const counts = { fish: 0, coral: 0, invert: 0, plant: 0 };
+  list.forEach(e => { counts[e.type] = (counts[e.type] || 0) + e.qty; });
+  let summaryHtml = '<div class="stats-row" style="margin-bottom:16px">';
+  if (counts.fish) summaryHtml += `<div class="stat-card"><div class="stat-value">${counts.fish}</div><div class="stat-label">Fish</div></div>`;
+  if (counts.coral) summaryHtml += `<div class="stat-card"><div class="stat-value">${counts.coral}</div><div class="stat-label">Corals</div></div>`;
+  if (counts.invert) summaryHtml += `<div class="stat-card"><div class="stat-value">${counts.invert}</div><div class="stat-label">Inverts</div></div>`;
+  if (counts.plant) summaryHtml += `<div class="stat-card"><div class="stat-value">${counts.plant}</div><div class="stat-label">Plants</div></div>`;
+  summaryHtml += '</div>';
+  summaryEl.innerHTML = summaryHtml;
+
+  // List
+  const typeLabels = { fish: 'Fish', coral: 'Coral', invert: 'Invertebrate', plant: 'Plant' };
+  let html = '';
+  list.forEach(e => {
+    html += `<div class="livestock-item">`;
+    html += `<div class="livestock-header"><div><span class="livestock-type ${e.type}">${typeLabels[e.type]}</span><div class="livestock-name">${escapeHtml(e.name)}${e.qty > 1 ? ' <span style="color:#7a9aa3;font-weight:400">×' + e.qty + '</span>' : ''}</div></div><button class="delete-btn" onclick="deleteLivestock(${e.id})" title="Remove">&times;</button></div>`;
+    if (e.date) html += `<div class="livestock-meta">Added ${formatDate(e.date)}</div>`;
+    if (e.notes) html += `<div class="livestock-notes">${escapeHtml(e.notes)}</div>`;
+    html += '</div>';
+  });
+  listEl.innerHTML = html;
+}
+
+function deleteLivestock(id) {
+  if (!confirm('Remove this livestock entry?')) return;
+  const list = getData('livestock').filter(e => e.id !== id);
+  setData('livestock', list);
+  renderLivestock();
+  showToast('Livestock removed');
+}
+
+// ── Journal ──
+function saveJournalEntry() {
+  const text = document.getElementById('j-text').value.trim();
+  if (!text) { alert('Please write an entry.'); return; }
+
+  const entry = {
+    id: Date.now(),
+    date: document.getElementById('j-date').value,
+    category: document.getElementById('j-cat').value,
+    text
+  };
+
+  const list = getData('journal');
+  list.unshift(entry);
+  list.sort((a, b) => b.date.localeCompare(a.date));
+  setData('journal', list);
+  clearJournalForm();
+  renderJournal();
+  showToast('Entry saved');
+}
+
+function clearJournalForm() {
+  document.getElementById('j-text').value = '';
+  document.getElementById('j-cat').value = 'observation';
+  document.getElementById('j-date').value = todayStr();
+}
+
+function renderJournal() {
+  const list = getData('journal');
+  const el = document.getElementById('journal-list');
+
+  if (list.length === 0) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">~</div><div class="empty-text">No journal entries yet.<br>Record observations, maintenance, and events.</div></div>';
+    return;
+  }
+
+  const catLabels = { observation: 'Observation', maintenance: 'Maintenance', issue: 'Issue', addition: 'Addition' };
+  let html = '';
+  list.forEach(e => {
+    html += `<div class="journal-entry">`;
+    html += `<div class="journal-date"><span>${formatDate(e.date)}</span><button class="delete-btn" onclick="deleteJournalEntry(${e.id})" title="Delete">&times;</button></div>`;
+    html += `<div class="journal-text">${escapeHtml(e.text)}</div>`;
+    html += `<div class="journal-tags"><span class="journal-tag ${e.category}">${catLabels[e.category]}</span></div>`;
+    html += '</div>';
+  });
+  el.innerHTML = html;
+}
+
+function deleteJournalEntry(id) {
+  if (!confirm('Delete this journal entry?')) return;
+  const list = getData('journal').filter(e => e.id !== id);
+  setData('journal', list);
+  renderJournal();
+  showToast('Entry deleted');
+}
+
+// ── Helpers ──
+function formatDate(str) {
+  if (!str) return '';
+  const [y, m, d] = str.split('-');
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return months[parseInt(m) - 1] + ' ' + parseInt(d) + ', ' + y;
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+</script>
+</body>
+</html>
